@@ -1,0 +1,78 @@
+/* app.css */
+
+/* * Importación de la fuente moderna Inter (necesario si no se incluye globalmente)
+ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+/* Estilos para el elemento raíz del componente App */
+:host {
+    /* Aplicar la fuente Inter al componente */
+    font-family: 'Inter', sans-serif;
+    /* Aseguramos que el contenedor raíz use todo el espacio vertical */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/*
+ * ==========================================
+ * Animación de Fondo Avanzada
+ * ==========================================
+ */
+#animated-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Fondo oscuro base con un degradado sutil */
+    background: radial-gradient(circle at 10% 20%, rgba(20, 30, 48, 0.8) 0%, rgba(20, 20, 20, 0.9) 100%);
+    z-index: 0; /* Asegura que esté detrás de todo el contenido */
+    overflow: hidden; /* Oculta el desbordamiento de la animación */
+    
+    /* Configuración de la animación */
+    animation: moveBackground 30s linear infinite alternate;
+    background-size: 300% 300%; /* Permite que el fondo se mueva sin mostrar bordes */
+}
+
+@keyframes moveBackground {
+    0% {
+        background-position: 0% 50%;
+    }
+    100% {
+        background-position: 100% 50%;
+    }
+}
+
+/*
+ * ==========================================
+ * Estilos del Header Dinámico
+ * ==========================================
+ */
+header {
+    /* Por defecto, transparente con un borde sutil */
+    background-color: transparent;
+    box-shadow: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background-color 0.5s ease-in-out, box-shadow 0.5s ease-in-out, border-bottom 0.5s ease-in-out;
+}
+
+header.scrolled {
+    /* Al hacer scroll, oscurecer el fondo y añadir una sombra premium */
+    background-color: rgba(17, 24, 39, 0.98); /* Gray-900 casi sólido */
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.6), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+    /* Borde amarillo para destacar (el toque de velocidad) */
+    border-bottom: 3px solid #facc15; 
+}
+
+/* Ocultar el menú móvil por defecto con transición */
+#mobile-menu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-in-out;
+}
+
+/* Cuando se abre, usamos una altura máxima para la transición */
+#mobile-menu:not(.hidden) {
+    max-height: 500px; /* Suficiente para mostrar todo el contenido */
+}

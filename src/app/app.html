@@ -1,0 +1,194 @@
+<div class="flex flex-col min-h-screen bg-gray-900 font-inter antialiased relative">
+    <!-- Capa de fondo animada: Se define en app.css -->
+    <div id="animated-background"></div>
+
+    <!-- ============================================== -->
+    <!-- ============== HEADER / NAVBAR =============== -->
+    <!-- ============================================== -->
+    <header 
+        [class.scrolled]="headerScrolled()" 
+        class="bg-transparent text-white shadow-none sticky top-0 z-50 backdrop-blur-sm transition-all duration-500 ease-in-out">
+        
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center transition-all duration-300">
+            
+            <!-- Logo con efecto neon -->
+            <a 
+                routerLink="/home-web" 
+                class="text-4xl font-black tracking-widest text-yellow-400 [text-shadow:0_0_8px_rgba(255,255,0,0.7)] hover:text-yellow-300 transition transform hover:scale-[1.05] duration-300"
+                aria-label="Ir a la página de inicio">
+                BMX SPEED
+            </a>
+
+            <!-- Navegación de Escritorio (Enlaces y Autenticación) -->
+            <nav class="hidden md:flex items-center space-x-6 lg:space-x-8">
+                <!-- Enlaces principales con animación de underline -->
+                @for (item of navItems; track item.route) {
+                    <a 
+                        [attr.aria-label]="'Ir a ' + item.label"
+                        [routerLink]="'/' + item.route" 
+                        class="text-gray-300 text-lg font-medium hover:text-yellow-400 transition-colors duration-200 
+                                relative after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-yellow-400 after:scale-x-0 after:origin-right hover:after:scale-x-100 hover:after:origin-left after:transition-transform after:duration-300">
+                        {{ item.label }}
+                    </a>
+                }
+
+                <!-- Botones de Autenticación / Logout -->
+                <div class="flex items-center space-x-4 ml-8">
+                    
+                    <!-- Mostrar Login/Register si NO está logueado -->
+                    <ng-container *ngIf="!(isLoggedIn$ | async)">
+                        <a 
+                            [routerLink]="'/' + authItems[0].route" 
+                            class="text-sm font-bold text-gray-200 hover:text-indigo-400 transition-colors duration-200 
+                                    p-2 rounded-lg"
+                            aria-label="Iniciar Sesión">
+                            {{ authItems[0].label }}
+                        </a>
+                        <a 
+                            [routerLink]="'/' + authItems[1].route" 
+                            class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold px-5 py-2.5 rounded-full transition-all duration-300 
+                                    shadow-xl shadow-indigo-500/30 transform hover:scale-105 ring-2 ring-indigo-400/50"
+                            aria-label="Registrarse">
+                            {{ authItems[1].label }}
+                        </a>
+                    </ng-container>
+
+                    <!-- Mostrar Botón de Logout si SÍ está logueado -->
+                    <ng-container *ngIf="isLoggedIn$ | async">
+                        <a routerLink="/perfil" class="text-sm font-bold text-gray-200 hover:text-yellow-400 transition-colors duration-200 p-2 rounded-lg"
+                            aria-label="Mi Perfil">
+                            Mi Perfil
+                        </a>
+                        <button 
+                            (click)="handleLogout()" 
+                            class="bg-red-600 hover:bg-red-500 text-white text-sm font-bold px-5 py-2.5 rounded-full transition-all duration-300 
+                                    shadow-xl shadow-red-500/30 transform hover:scale-105 ring-2 ring-red-400/50"
+                            aria-label="Cerrar Sesión">
+                            Logout
+                        </button>
+                    </ng-container>
+                </div>
+            </nav>
+
+            <!-- Botón de Menú Móvil (Hamburguesa/X) -->
+            <button 
+                (click)="toggleMenu()" 
+                class="md:hidden p-3 rounded-full text-gray-200 hover:text-yellow-400 bg-gray-800/50 hover:bg-gray-700/70 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-yellow-400/50"
+                [attr.aria-expanded]="isMenuOpen()"
+                aria-controls="mobile-menu"
+                aria-label="Menú principal">
+                
+                <!-- Icono Hamburguesa -->
+                <svg *ngIf="!isMenuOpen()" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+                <!-- Icono X -->
+                <svg *ngIf="isMenuOpen()" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div 
+            [class.hidden]="!isMenuOpen()" 
+            id="mobile-menu" 
+            class="md:hidden bg-gray-800/95 border-t border-gray-700 backdrop-blur-md transition-all duration-300 ease-in-out p-4">
+            <div class="space-y-3">
+                <!-- Enlaces principales del móvil -->
+                @for (item of navItems; track item.route) {
+                    <a 
+                        [routerLink]="'/' + item.route" 
+                        (click)="closeMenu()"
+                        class="block px-4 py-3 rounded-xl text-base font-semibold text-gray-200 hover:bg-indigo-600 hover:text-white transition-all duration-200 shadow-md">
+                        {{ item.label }}
+                    </a>
+                }
+                <hr class="border-gray-700/50">
+                
+                <!-- Botones de Autenticación del móvil (Login/Register/Logout) -->
+                <ng-container *ngIf="!(isLoggedIn$ | async); else loggedInMobile">
+                    @for (item of authItems; track item.route) {
+                        <a 
+                            [routerLink]="'/' + item.route" 
+                            (click)="closeMenu()"
+                            [class]="item.route === 'login' ? 'block w-full text-center px-4 py-3 rounded-xl text-base font-semibold text-gray-200 hover:text-yellow-400 transition-colors duration-200' : 'block w-full text-center bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-4 py-3 rounded-xl transition-all duration-300 shadow-lg'">
+                            {{ item.label }}
+                        </a>
+                    }
+                </ng-container>
+                <ng-template #loggedInMobile>
+                    <a routerLink="/perfil" (click)="closeMenu()" class="block w-full text-center px-4 py-3 rounded-xl text-base font-semibold text-gray-200 hover:bg-indigo-600 hover:text-white transition-all duration-200 shadow-md">
+                        Mi Perfil
+                    </a>
+                    <button 
+                        (click)="handleLogout()" 
+                        class="block w-full text-center bg-red-600 hover:bg-red-500 text-white font-bold px-4 py-3 rounded-xl transition-all duration-300 shadow-lg">
+                        Cerrar Sesión
+                    </button>
+                </ng-template>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================== -->
+    <!-- ============= CONTENIDO PRINCIPAL ============ -->
+    <!-- ============================================== -->
+    <main class="flex-grow container mx-auto px-4 py-12 lg:py-16 relative z-10">
+        <router-outlet></router-outlet>
+    </main>
+
+    <!-- ============================================== -->
+    <!-- ==================== FOOTER ================== -->
+    <!-- ============================================== -->
+    <footer class="bg-gray-800 text-gray-400 p-10 mt-auto border-t border-yellow-400/50 relative z-10">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-10 border-b border-gray-700/50 pb-8">
+                <!-- Columna 1: Logo y Slogan -->
+                <div class="col-span-2 md:col-span-1">
+                    <a routerLink="/home-web" class="text-2xl font-black tracking-wider text-yellow-400 [text-shadow:0_0_5px_rgba(255,255,0,0.5)]">BMX SPEED</a>
+                    <p class="text-sm mt-2 text-gray-500">Donde la adrenalina se encuentra con el diseño.</p>
+                </div>
+
+                <!-- Columnas de Enlaces -->
+                <div>
+                    <h4 class="text-white font-bold mb-4 border-b-2 border-indigo-600 inline-block pb-1">Enlaces Rápidos</h4>
+                    <ul class="space-y-3 text-sm">
+                        @for (item of navItems; track item.route) {
+                            <li>
+                                <a [routerLink]="'/' + item.route" class="hover:text-yellow-400 transition-colors duration-200">{{ item.label }}</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 border-b-2 border-indigo-600 inline-block pb-1">Mi Cuenta</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li *ngIf="!(isLoggedIn$ | async)"><a [routerLink]="'/' + authItems[0].route" class="hover:text-yellow-400 transition-colors duration-200">{{ authItems[0].label }}</a></li>
+                        <li *ngIf="!(isLoggedIn$ | async)"><a [routerLink]="'/' + authItems[1].route" class="hover:text-yellow-400 transition-colors duration-200">{{ authItems[1].label }}</a></li>
+                        <li *ngIf="(isLoggedIn$ | async)"><a routerLink="/perfil" class="hover:text-yellow-400 transition-colors duration-200">Mi Perfil</a></li>
+                        <li *ngIf="(isLoggedIn$ | async)"><button (click)="handleLogout()" class="hover:text-yellow-400 transition-colors duration-200">Cerrar Sesión</button></li>
+                    </ul>
+                </div>
+
+                <!-- Columna 4: Legal y Contacto -->
+                <div class="col-span-2 md:col-span-2">
+                    <h4 class="text-white font-bold mb-4 border-b-2 border-indigo-600 inline-block pb-1">Contacto y Legal</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a routerLink="/terminos" class="hover:text-yellow-400 transition-colors duration-200">Términos y Condiciones</a></li>
+                        <li><a routerLink="/privacidad" class="hover:text-yellow-400 transition-colors duration-200">Política de Privacidad</a></li>
+                        <li><span class="text-gray-500">Email: info@bmxspeed.com</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <div class="pt-6 text-center text-sm border-t border-gray-700/50 mt-4">
+                <p class="text-xs">&copy; 2025 BMX SPEED. Todos los derechos reservados.</p>
+                <p class="text-xs mt-1">Hecho con ⚡Angular, Tailwind y mucha velocidad.</p>
+            </div>
+        </div>
+    </footer>
+</div>
